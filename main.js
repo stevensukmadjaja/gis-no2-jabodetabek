@@ -1,7 +1,7 @@
 {
 const $=i=>document.getElementById(i),Y=[2019,2020,2025,2026],NX=120,NY=110,LO=106.2,LA=-5.8,KX=.994,CELL=1.224;
 const f0=v=>Math.round(v).toLocaleString('id-ID'),f1=v=>v.toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1});
-const MODES={one:'Satu tahun',swipe:'Geser',four:'4 peta',three:'Intensitas 3D'};
+const MODES={one:'Satu tahun',swipe:'Perbandingan',four:'4 peta',three:'Intensitas 3D'};
 const PAL=[[[0,0,255],[0,255,255],[255,255,0],[255,165,0],[255,0,0]],[[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]]];
 const S={mode:'swipe',y:2026,a:2020,b:2026,sel:-1,sw:.5,tab:'w',hover:null,P:[[106.35,-6.2],[107.15,-6.28]],yaw:-.5};
 let D,mask,W,H,view,paths,oth,raf=0,timer=0,base=1;
@@ -73,19 +73,19 @@ const lim=()=>{view.x=Math.max(0,Math.min(1.2,view.x));view.y=Math.max(0,Math.mi
 const legend=()=>{const t=S.mode==='three';$('leg').innerHTML=`${t?'Kadar NO₂':'NO₂'}, µmol/m²<i style="background:linear-gradient(90deg,${PAL[$('pal').value].map(c=>`rgb(${c})`)})"></i><div>${[0,50,100,150,'200+'].map(t=>`<span>${t}</span>`).join('')}</div>`;$('not').hidden=!t};
 const read=()=>{const p=S.hover,o=$('pos');o.hidden=!p||S.mode==='three';if(o.hidden)return;
  const[lo,la]=p,ys=S.mode==='four'?Y:S.mode==='one'?[S.y]:[S.a,S.b],i=Math.floor((lo-LO)*100),j=Math.floor((LA-la)*100),r=at(2019,lo,la)==null?-1:mask[j*NX+i],vs=ys.map(y=>[y,at(y,lo,la)]);
- o.innerHTML=`${r>=0?`<b>${D.regions[r].n}</b><br>`:''}${vs[0][1]==null?'Di luar data':vs.map(([y,v])=>`${y}: <b>${v>=200?'200+':v}</b>`).join(', ')}<br><span class="muted">${f3(la)} LS, ${f3(lo)} BT</span>`};
+ o.innerHTML=`${r>=0?`<b>${D.regions[r].n}</b><br>`:''}${vs[0][1]==null?'Di luar cakupan data':vs.map(([y,v])=>`${y}: <b>${v>=200?'200+':v}</b>`).join(', ')}<br><span class="muted">${f3(la)} LS, ${f3(lo)} BT</span>`};
 const f3=v=>Math.abs(v).toLocaleString('id-ID',{minimumFractionDigits:3,maximumFractionDigits:3})+'°';
 const cy=()=>S.mode==='one'||S.mode==='three'||S.mode==='four'?S.y:S.b;
 const info=()=>{const r=D.regions[S.sel],y=cy(),z=Object.fromEntries(Y.map(k=>[k,zone(k,S.sel)])),c=Math.round((z[y].m/z[2019].m-1)*100),T=$('thr').value,mx=Math.max(...Y.map(k=>z[k].m));
- $('info').innerHTML=`<div class="hd"><h2>${r?r.n:'Jabodetabek'}</h2>${r?'<button id="all">Lihat semua</button>':''}</div><p style="margin-top:14px"><span class="big">${f0(z[y].m)}</span><span>µmol/m²</span></p><p class="muted" style="margin-top:8px">Rata-rata ${y}${y===2019?', sebelum pandemi':c?`, ${Math.abs(c)}% ${c<0?'lebih rendah':'lebih tinggi'} dari 2019`:', sama dengan 2019'}</p><div class="cols">${Y.map(k=>`<div${k===y?' class="on"':''}>${f0(z[k].m)}<i style="height:${z[k].m/mx*84}px"></i><span>${k}</span></div>`).join('')}</div><p id="area">${z[y].h?`<b>${f0(z[y].h)} km²</b> (${f0(z[y].p)}%) di atas ${T} µmol/m²`:`Tidak ada area di atas ${T} µmol/m²`}</p>`;
+ $('info').innerHTML=`<div class="hd"><h2>${r?r.n:'Jabodetabek'}</h2>${r?'<button id="all">Tampilkan semua</button>':''}</div><p style="margin-top:14px"><span class="big">${f0(z[y].m)}</span><span>µmol/m²</span></p><p class="muted" style="margin-top:8px">Rata-rata tahun ${y}${y===2019?', sebelum pandemi':c?`, ${Math.abs(c)}% ${c<0?'lebih rendah':'lebih tinggi'} daripada tahun 2019`:', setara dengan tahun 2019'}</p><div class="cols">${Y.map(k=>`<div${k===y?' class="on"':''}>${f0(z[k].m)}<i style="height:${z[k].m/mx*84}px"></i><span>${k}</span></div>`).join('')}</div><p id="area">${z[y].h?`<b>${f0(z[y].h)} km²</b> (${f0(z[y].p)}%) dengan kadar minimal ${T} µmol/m²`:`Tidak terdapat area dengan kadar minimal ${T} µmol/m²`}</p>`;
  if(r)$('all').onclick=()=>sel(-1);
- $('rk').textContent=`NO₂ per wilayah, ${y}`;const L=D.regions.map((r,i)=>[i,r.n,zone(y,i).m]).sort((a,b)=>b[2]-a[2]);
+ $('rk').textContent=`Kadar NO₂ per wilayah, ${y}`;const L=D.regions.map((r,i)=>[i,r.n,zone(y,i).m]).sort((a,b)=>b[2]-a[2]);
  $('rank').innerHTML=L.map(([i,n,v])=>`<button data-i="${i}" aria-pressed="${i===S.sel}" style="--w:${v/2}%"><span>${n}</span><i></i><b>${f0(v)}</b></button>`).join('')};
-const sel=i=>{S.sel=i;info();paint();dumb()};
+const sel=i=>{S.sel=i;info();paint()};
 const time=()=>{const m=S.mode,o=(id,v,l)=>`<select id="${id}" aria-label="${l}">${Y.map(y=>`<option${y===v?' selected':''}>${y}</option>`).join('')}</select>`;
- if(m==='swipe'){$('time').innerHTML=`${o('ya',S.a,'Tahun pertama')}dan${o('yb',S.b,'Tahun kedua')}<button id="tk">Tukar</button>`;
+ if(m==='swipe'){$('time').innerHTML=`${o('ya',S.a,'Tahun pertama')}dan${o('yb',S.b,'Tahun kedua')}<button id="tk">Tukar tahun</button>`;
   $('ya').onchange=e=>{S.a=+e.target.value;sync();$('ya').focus()};$('yb').onchange=e=>{S.b=+e.target.value;sync();$('yb').focus()};$('tk').onclick=()=>{[S.a,S.b]=[S.b,S.a];sync();$('tk').focus()}}
- else{$('time').innerHTML=(m==='four'?'':`<button id="pl">${timer?'Berhenti':'Putar'}</button>`)+Y.map(y=>`<button data-y="${y}" id="y${y}" aria-pressed="${y===S.y}">${y}</button>`).join('');
+ else{$('time').innerHTML=(m==='four'?'':`<button id="pl">${timer?'Jeda':'Putar'}</button>`)+Y.map(y=>`<button data-y="${y}" id="y${y}" aria-pressed="${y===S.y}">${y}</button>`).join('');
   $('time').querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{stop();S.y=+b.dataset.y;sync();$('y'+S.y).focus()});
   if($('pl'))$('pl').onclick=()=>{if(timer)stop();else timer=setInterval(()=>{S.y=Y[(Y.indexOf(S.y)+1)%4];sync()},1400);time();$('pl').focus()}}};
 const stop=()=>{clearInterval(timer);timer=0};
@@ -134,14 +134,10 @@ const hov=(el,f)=>{el.onpointermove=e=>{const g=e.target.closest('[data-i]');tip
 const area=y=>{let a=0,b=0;D.no2[y].forEach((v,k)=>{if(mask[k]>=0)v>=150?b++:v>=100&&a++});return[a*CELL,b*CELL]};
 const bars=()=>{const s=$('ar'),w=s.clientWidth;if(!w)return;const A=Y.map(area),B=276,T=26,mx=2300,h=v=>(B-T)*v/mx,st=w/4,bw=Math.min(72,st*.6);
  s.innerHTML=`<path d="M0 ${B}H${w}" stroke="#a3abb2"/>`+Y.map((y,i)=>{const[a,b]=A[i],x=st*i+(st-bw)/2,hb=h(b),ha=h(a);return`<g data-i="${i}"><rect x="${st*i}" y="0" width="${st}" height="${B}" fill="transparent"/><g class="b" style="animation-delay:${i*60}ms">${b?`<rect x="${x}" y="${B-hb}" width="${bw}" height="${hb}" fill="var(--red)"/>`:''}<path d="M${x} ${B-hb-(b?2:0)}v${-ha+4}q0-4 4-4h${bw-8}q4 0 4 4v${ha-4}z" fill="var(--rose)"/></g><text class="k" x="${x+bw/2}" y="${B-hb-ha-11}" text-anchor="middle" style="font-size:17px">${f0(a+b)}</text><text x="${x+bw/2}" y="${B+24}" text-anchor="middle">${y}</text></g>`}).join('');
- hov(s,i=>`<b>${Y[i]}</b><br>100–150: ${f0(A[i][0])} km²<br>Di atas 150: ${f0(A[i][1])} km²`)};
-const dumb=()=>{const s=$('db'),w=s.clientWidth;if(!w)return;const L=w<460?122:140,R=w-34,T=2,rh=21,x=v=>L+(R-L)*v/200,P=D.regions.map((r,i)=>({i,n:r.n,v:Y.map(y=>zone(y,i).m)})).sort((a,b)=>b.v[3]-a.v[3]),B=T+rh*13;
- s.innerHTML=[0,50,100,150,200].map(v=>`<path d="M${x(v)} ${T}V${B}" stroke="#e3e6e8"/><text x="${x(v)}" y="${B+22}" text-anchor="middle">${v}</text>`).join('')+P.map((p,k)=>{const y=T+rh*k+rh/2,a=x(p.v[1]),b=x(p.v[3]);return`<g data-i="${p.i}"${p.i===S.sel?' class="on"':''}><rect x="0" y="${y-rh/2}" width="${w}" height="${rh}" rx="6" fill="transparent" style="mix-blend-mode:multiply"/><text x="8" y="${y+5}" style="fill:var(--ink)">${p.n}</text><g class="m" style="animation-delay:${k*25}ms"><path d="M${a} ${y}H${b}" stroke="#ddd3c0" stroke-width="3"/><circle cx="${a}" cy="${y}" r="5" fill="var(--blue)"/><circle cx="${b}" cy="${y}" r="5" fill="var(--red)"/><text x="${a-11}" y="${y+5}" text-anchor="end">${f0(p.v[1])}</text><text class="k" x="${b+11}" y="${y+5}">${f0(p.v[3])}</text></g></g>`}).join('');
- hov(s,i=>{const p=P.find(p=>p.i===i);return`<b>${p.n}</b><br>${Y.map((y,k)=>`${y}: ${f0(p.v[k])}`).join('<br>')}`})};
-$('db').onclick=e=>{const g=e.target.closest('[data-i]');if(g){const i=+g.dataset.i,n=i!==S.sel;sel(n?i:-1);if(n){tab('w');$('app').scrollIntoView({block:'center'})}}};
+ hov(s,i=>`<b>${Y[i]}</b><br>100–150: ${f0(A[i][0])} km²<br>≥150: ${f0(A[i][1])} km²`)};
 const story=()=>{const z=Y.map(y=>zone(y,-1).m),m=z.map(f0),[a,b]=area(2026),t=D.regions.map((r,i)=>[r.n,zone(2026,i).m]).sort((p,q)=>q[1]-p[1])[0];
- $('sum').textContent=`Rata-rata Jabodetabek turun dari ${m[0]} ke ${m[1]} µmol/m² saat pandemi, lalu mencapai ${m[3]} pada 2026.`;
- $('kpi').innerHTML=[['Rata-rata 2026',m[3],'µmol/m²'],['Kenaikan sejak 2020','+'+f0((z[3]/z[1]-1)*100)+'%',`dari ${m[1]}`],['Area di atas 100 µmol/m²',f0(a+b),'km² pada 2026'],['Wilayah tertinggi 2026',f0(t[1]),t[0]]].map(([l,v,u])=>`<div class="card"><dt>${l}</dt><dd>${v} <small>${u}</small></dd></div>`).join('')};
+ $('sum').textContent=`Rata-rata kadar NO₂ di Jabodetabek menurun dari ${m[0]} menjadi ${m[1]} µmol/m² pada masa pandemi, kemudian meningkat hingga ${m[3]} µmol/m² pada tahun 2026.`;
+ $('kpi').innerHTML=[['Rata-rata kadar 2026',m[3],'µmol/m²'],['Peningkatan sejak 2020','+'+f0((z[3]/z[1]-1)*100)+'%',`dari ${m[1]} µmol/m²`],['Luas area NO₂ tinggi 2026',f0(a+b),'km²'],['Kadar tertinggi 2026',f0(t[1]),t[0]]].map(([l,v,u])=>`<div class="card"><dt>${l}</dt><dd>${v} <small>${u}</small></dd></div>`).join('')};
 // gerak saat digulir dan penanda menu
 const motion=()=>{const calm=matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver'in window),R=[...document.querySelectorAll('.rv')];
  if(calm)R.forEach(e=>e.classList.remove('rv'));
@@ -151,11 +147,11 @@ const motion=()=>{const calm=matchMedia('(prefers-reduced-motion:reduce)').match
  addEventListener('scroll',spy,{passive:true});spy()};
 // langkah per pembaca
 const IC={bus:'M5 4h14v12H5zM5 10h14M8 16v3M16 16v3M8.5 13h.01M15.5 13h.01',walk:'M13 4.5a1 1 0 1 0 .01 0M10 21l2-6-2-3 1-4 3 2 2 1M12 15l3 6M9 9l-2 3',ev:'M4 15v-3l2-5h9l3 5v3zM7 18a1.5 1.5 0 1 0 .01 0M15 18a1.5 1.5 0 1 0 .01 0M11 8l-1.5 3h3L11 14',zone:'M12 21s6-5.5 6-10a6 6 0 1 0-12 0c0 4.500 6 10 6 10zM12 9a2 2 0 1 0 .01 0',truck:'M3 6h11v10H3zM14 10h4l3 3v3h-7zM7 19a1.5 1.5 0 1 0 .01 0M17 19a1.5 1.500 0 1 0 .01 0',fab:'M4 20V10l5 3v-3l5 3V5h4v15zM8 17h.01M12 17h.01M16 17h.01',bolt:'M13 3L6 13h5l-1 8 7-10h-5z',clock:'M12 4a8 8 0 1 0 .01 0M12 8v4l3 2',eye:'M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6zM12 10a2 2 0 1 0 .01 0',sat:'M4 6h16v12H4zM4 14l4-4 4 4 3-3 5 5',wind:'M3 9h11a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7',car:'M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2M17 16v2'};
-const ST=[['Warga',[['bus','Naik angkutan umum','KRL, MRT, LRT, atau Transjakarta.'],['walk','Kurangi kendaraan pribadi','Jalan kaki, bersepeda, atau berbagi tumpangan.'],['ev','Beralih ke listrik','Saat waktunya ganti kendaraan.','kom','Alexander, 2023']]],
-['Pemerintah',[['zone','Perluas zona rendah emisi','Mulai dari area paling merah.','itdp','ITDP Indonesia, 2024'],['bus','Tambah bus listrik','Jangkau sampai kota penyangga.','kom','Alexander, 2023'],['truck','Dahulukan truk','Penyumbang NOx terbesar di jalan.','kom2','Kompas.com, 2024']]],
-['Industri',[['fab','Kendalikan emisi pabrik','Pantau cerobong secara rutin.'],['truck','Uji emisi armada','Ganti bertahap ke yang lebih bersih.'],['bolt','Pilih listrik bersih','PLTU batu bara juga menghasilkan NO₂.','gre','Greenpeace Indonesia, 2021']]],
-['Kampus',[['bus','Sediakan antar-jemput','Satu bus menggantikan banyak motor.'],['clock','Geser jam masuk','Hindari puncak kemacetan.'],['eye','Pantau bersama','Bandingkan peta dengan stasiun terdekat.']]],
-['Peneliti',[['sat','Samakan versi data','Versi baru membaca NO₂ lebih tinggi.','gef','van Geffen dkk., 2022'],['wind','Tambahkan data cuaca','Angin dan hujan mengubah kadar NO₂.'],['car','Tambahkan data mobilitas','Uji kaitannya dengan lalu lintas.']]]];
+const ST=[['Masyarakat',[['bus','Menggunakan angkutan umum','KRL, MRT, LRT, atau Transjakarta untuk perjalanan rutin.'],['walk','Mengurangi kendaraan pribadi','Berjalan kaki, bersepeda, atau berbagi kendaraan.'],['ev','Beralih ke kendaraan listrik','Dilakukan bertahap saat mengganti kendaraan.','kom','Alexander, 2023']]],
+['Pemerintah',[['zone','Memperluas kawasan rendah emisi','Diutamakan di wilayah dengan kadar NO₂ tertinggi.','itdp','ITDP Indonesia, 2024'],['bus','Menambah bus listrik','Layanan menjangkau hingga kota penyangga.','kom','Alexander, 2023'],['truck','Mengendalikan emisi truk','Kendaraan berat menghasilkan nitrogen oksida terbesar di sektor transportasi.','kom2','Kompas.com, 2024']]],
+['Industri',[['fab','Mengendalikan emisi pabrik','Emisi cerobong dipantau secara berkala.'],['truck','Menguji emisi armada','Armada lama diganti bertahap dengan yang lebih bersih.'],['bolt','Memilih listrik rendah emisi','PLTU batu bara turut menghasilkan NO₂.','gre','Greenpeace Indonesia, 2021']]],
+['Kampus',[['bus','Menyediakan bus kampus','Kebutuhan akan kendaraan pribadi berkurang.'],['clock','Menyesuaikan jam kuliah','Perjalanan terhindar dari puncak kemacetan.'],['eye','Memantau kualitas udara','Peta dibandingkan dengan data stasiun terdekat.']]],
+['Peneliti',[['sat','Menyeragamkan versi data','Versi baru menghasilkan nilai NO₂ yang lebih tinggi.','gef','van Geffen dkk., 2022'],['wind','Menambahkan data cuaca','Angin dan hujan memengaruhi kadar NO₂.'],['car','Menambahkan data mobilitas','Kaitan NO₂ dengan lalu lintas dapat diuji.']]]];
 $('lt').innerHTML=ST.map(([n],i)=>`<button role="tab" id="lt${i}" aria-controls="lb">${n}</button>`).join('');
 const step=(k,f)=>{[...$('lt').children].forEach((b,i)=>{b.setAttribute('aria-selected',i===k);b.tabIndex=i===k?0:-1;if(f&&i===k)b.focus()});$('lb').setAttribute('aria-labelledby','lt'+k);
  $('lb').innerHTML=ST[k][1].map(([ic,t,d,id,c])=>`<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[ic]}"/></svg><h3>${t}</h3><p>${d}${id?` <a class="ct" href="#d-${id}">(${c})</a>`:''}</p></div>`).join('')};
@@ -166,7 +162,7 @@ motion();
 const size=()=>{const r=$('map').getBoundingClientRect(),d=devicePixelRatio||1;if(r.width===W&&r.height===H)return;const was=view&&view.k/base;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;if(!view||Math.abs(was-1)<.01)home();else base=Math.min(W/1.26,H/1.16);paint()};
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;for(const y of Y)D.no2[y]=D.no2[y].flat();mask=D.mask.flat();
  paths=D.regions.map(r=>mkPath(r.r));oth=mkPath(D.other);
- size();$('load').hidden=true;story();size();sync();bars();dumb();
- const ro=new ResizeObserver(()=>{size();prof();bars();dumb()});ro.observe($('map'));ro.observe($('ar'));
- document.fonts?.load('700 13px Hanken').then(paint)}).catch(()=>$('load').textContent='Peta gagal dimuat. Periksa koneksi, lalu muat ulang halaman.');
+ size();$('load').hidden=true;story();size();sync();bars();
+ const ro=new ResizeObserver(()=>{size();prof();bars()});ro.observe($('map'));ro.observe($('ar'));
+ document.fonts?.load('700 13px Hanken').then(paint)}).catch(()=>$('load').textContent='Peta gagal dimuat. Periksa koneksi internet, kemudian muat ulang halaman.');
 }
