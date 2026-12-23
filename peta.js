@@ -11,7 +11,7 @@ const cv=$('cv'),cx=cv.getContext('2d');
 const on=i=>$(i).checked;
 const lerp=(P,t)=>{t=Math.max(0,Math.min(1,t))*4;const k=Math.min(3,t|0),u=t-k;return P[k].map((c,i)=>c+(P[k+1][i]-c)*u)};
 const colour=v=>lerp(PAL[$('pal').value],v/200);
-const cols={sea:'#e6edf0',land:'#f7f7f5'},YC=['#a3abb2','#2f6fb5','#5c646b','#d6322a'];
+const cols={sea:'#e6edf0',land:'#faf5e9'},YC=['#a3abb2','#2f6fb5','#5c646b','#d6322a'];
 // statistik zona
 const zone=(y,r)=>{let s=0,n=0,h=0;const T=+$('thr').value;mask.forEach((m,i)=>{if(r<0?m>=0:m===r){const v=D.no2[y][i];s+=v;n++;if(v>=T)h++}});return{m:s/n,n,h:h*CELL,p:h/n*100}};
 const at=(y,lo,la)=>{const i=Math.floor((lo-LO)*100),j=Math.floor((LA-la)*100);return i<0||j<0||i>=NX||j>=NY?null:D.no2[y][j*NX+i]};
