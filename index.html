@@ -4,121 +4,118 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jejak NO₂ di Jabodetabek</title>
-<meta name="claude:search" content="Aplikasi peta GIS berbahasa Indonesia untuk membandingkan gas NO₂ di atmosfer Jabodetabek tahun 2019, 2020, 2025, dan 2026. Pengguna menggeser dan memperbesar peta, membandingkan dua tahun, melihat selisih, tampilan empat peta dan 3D, kepadatan penduduk, profil garis, serta statistik per kota dan kabupaten. Tampilan webGIS terang dengan panel layer dan panel wilayah.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<meta name="claude:search" content="Peta GIS berbahasa Indonesia untuk membandingkan gas NO₂ di atmosfer Jabodetabek tahun 2019, 2020, 2025, dan 2026. Pengguna menggeser dan memperbesar peta, membandingkan dua tahun, melihat selisih, empat peta sekaligus, tampilan 3D, profil garis, dan nilai tiap kota serta kabupaten. Tampilan webGIS putih yang minimalis dengan grafik analisis di bawah peta.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111b20);--soft:light-dark(#edf3f4,#1b2930);--line:light-dark(#cfdadd,#33454e);--ink:light-dark(#10242b,#e9f1f3);--dim:light-dark(#4b626b,#a5b8bf);--act:light-dark(#0b5a72,#7fd0e6);--on:light-dark(#fff,#08222b);--sea:light-dark(#d5e6ea,#0c1519);--land:light-dark(#f4f3ec,#26353b);--y0:light-dark(#257de0,#338ced);--y1:light-dark(#00a888,#00a888);--y2:light-dark(#f47230,#e76624);--y3:light-dark(#6a4ce2,#9887ef)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}html{scroll-padding-top:60px}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Red Hat Display","Red Hat Text",sans-serif;margin:0;line-height:1.15;text-wrap:balance}h2{font-size:clamp(26px,3.2vw,36px);font-weight:800}h3{font-size:17px}
-p{margin:0;max-width:68ch}a{color:inherit}
-button,select{font:500 15px "Red Hat Text",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:6px 12px;cursor:pointer}
-button:hover{background:var(--soft)}button[aria-pressed=true],button[aria-selected=true]{background:var(--act);border-color:var(--act);color:var(--on)}
-:focus-visible{outline:3px solid #f29a1f;outline-offset:2px}
-small{font-size:13px;color:var(--dim)}
+@font-face{font-family:Hanken;src:url(font.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Hanken;src:url(font-ext.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF,U+2070-209F,U+20A0-20CF}
+:root{color-scheme:light;--ink:#16191c;--dim:#5c646b;--line:#e3e6e8;--soft:#f4f5f6;--red:#d6322a;--rose:#f0a59f;--blue:#2f6fb5;--g1:#a3abb2;--g2:#5c646b;--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:450 16px/1.55 Hanken,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,dl,dd,figure{margin:0}h1,h2,h3{line-height:1.15;font-weight:650;text-wrap:balance}h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.02em}h3{font-size:18px}
+p{max-width:64ch;text-wrap:pretty}a{color:inherit;text-underline-offset:3px}
+button,select{font:550 15px Hanken,system-ui,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;transition:transform .14s var(--ease),background-color .14s}
+button:active{transform:scale(.97)}
+@media(hover:hover){button:hover,select:hover{background:var(--soft)}}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(pointer:coarse){button,select{min-height:44px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 
 <style>
-header{display:flex;align-items:center;gap:8px 24px;padding:8px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-header h1{font-size:20px;font-weight:800}header nav{display:flex;gap:18px;margin-left:auto}header nav a{text-decoration:none;padding:8px 0}header nav a:hover{text-decoration:underline}
-#app{display:grid;grid-template-columns:250px minmax(0,1fr) 330px;height:calc(100vh - 58px);height:calc(100dvh - 58px);min-height:620px;border-bottom:1px solid var(--line)}
-.side{overflow-y:auto;padding:16px}.side h2{font:700 15px "Red Hat Text",sans-serif;margin:0 0 8px}
-.grp+.grp{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
-#lay{border-right:1px solid var(--line)}#ins{border-left:1px solid var(--line)}
-.ck{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}.ck input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--act);flex:none}.ck small{display:block;line-height:1.35}
-.rg{display:block;margin:6px 0 10px}.rg span{display:flex;justify-content:space-between}.rg input{width:100%;accent-color:var(--act);height:28px;margin:0}
+header{display:flex;align-items:center;justify-content:space-between;gap:6px 28px;flex-wrap:wrap;padding:0 24px;min-height:60px;border-bottom:1px solid var(--line)}
+header h1{font-size:19px;letter-spacing:-.01em}nav{display:flex;gap:24px}nav a{text-decoration:none;padding:10px 0;color:var(--dim)}nav a:hover{color:var(--ink)}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 348px;height:calc(100dvh - 60px);min-height:640px;border-bottom:1px solid var(--line)}
 #mid{display:flex;flex-direction:column}
-.bar{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;align-items:center;background:var(--bg)}.bar>*{flex:none}.bar b{font-weight:700}
-#map{position:relative;flex:1;min-height:0;background:var(--sea);overflow:hidden}
-#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
-.zm{position:absolute;right:10px;top:10px;display:grid;gap:4px}.zm button{width:42px;padding:0;font-size:20px;font-weight:700}
-#leg,#pos{position:absolute;bottom:10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;pointer-events:none}
-#leg{left:10px;width:230px}#leg i{display:block;height:11px;border-radius:3px;margin:5px 0 2px}#leg div{display:flex;justify-content:space-between}
-#pos{right:10px;text-align:right;font-variant-numeric:tabular-nums;line-height:1.4}
-#sw{position:absolute;top:0;bottom:0;width:36px;margin-left:-18px;cursor:ew-resize;touch-action:none;background:linear-gradient(#fff,#fff) center/3px 100% no-repeat}
-#sw::after{content:"◂ ▸";position:absolute;top:42%;left:-2px;width:40px;height:40px;border-radius:50%;background:#fff;color:#10242b;font:700 13px/40px sans-serif;text-align:center;box-shadow:0 1px 5px #0006}
-[hidden]{display:none!important}
-#load{position:absolute;inset:0;display:grid;place-items:center;background:var(--sea)}
-.num{font:800 40px/1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
-.yb{display:grid;grid-template-columns:42px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:7px;font-variant-numeric:tabular-nums}.yb i{display:block;height:14px;border-radius:0 4px 4px 0}.yb span:last-child{text-align:right}
-.kv{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:14px 0 0}.kv dd{margin:0;font-weight:700;text-align:right}.kv dt{color:var(--dim)}
-#rank button{display:grid;grid-template-columns:minmax(0,1fr) 40px;width:100%;border:0;border-radius:6px;padding:5px 6px;min-height:38px;text-align:left;background:linear-gradient(var(--soft),var(--soft)) 0/var(--w) 100% no-repeat}
-#rank button[aria-pressed=true]{color:var(--ink);outline:2px solid var(--act);outline-offset:-2px}#rank span+span{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px}
-svg{display:block;width:100%;overflow:visible}svg text{font:500 13px "Red Hat Text",sans-serif;fill:var(--dim)}
-@media(max-width:1040px){#app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:auto}#mid{grid-column:1/-1;grid-row:1}#map{height:66vh;min-height:400px;flex:none}#lay{border:0}.side{overflow:visible}}
-@media(max-width:600px){#app{grid-template-columns:minmax(0,1fr)}#ins{border:0;border-top:1px solid var(--line);grid-row:2}#lay{border-top:1px solid var(--line)}#map{height:58vh}#leg{width:180px}header nav{margin:0;width:100%}}
+#bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px;padding:12px 24px}
+#modes{display:flex;background:var(--soft);border-radius:10px;padding:3px;overflow-x:auto}
+#modes button{flex:none;border:0;background:none;min-height:36px;border-radius:8px;color:var(--dim)}#modes button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px #16191c2e}
+#time{display:flex;gap:8px;align-items:center;color:var(--dim)}#time select{padding:0 8px}
+#time [data-y]{padding:0 10px;border-color:transparent}#time [data-y][aria-pressed=true]{background:var(--ink);color:#fff}
+#map{position:relative;flex:1;min-height:0;background:#e6edf0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}#cv:active{cursor:grabbing}#cv:focus-visible{outline-offset:-3px}
+.zm{position:absolute;right:16px;top:16px;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 1px 4px #16191c33}
+.zm button{display:grid;place-items:center;width:42px;padding:0;border:0;border-radius:0}.zm button+button{border-top:1px solid var(--line)}.zm svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#ly{position:absolute;left:16px;top:16px}#ly summary{list-style:none;display:flex;gap:8px;align-items:center;background:#fff;border-radius:8px;padding:0 14px;height:42px;font-weight:550;cursor:pointer;box-shadow:0 1px 4px #16191c33;width:max-content}#ly summary::-webkit-details-marker{display:none}
+#ly summary svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+#lp{margin-top:8px;width:272px;background:#fff;border-radius:12px;padding:10px 18px 18px;box-shadow:0 8px 28px #16191c2e;transform-origin:0 0;transition:opacity .16s var(--ease),transform .16s var(--ease);max-height:calc(100% - 60px);overflow:auto}
+@starting-style{#ly[open] #lp{opacity:0;transform:scale(.97)}}
+.ck{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:42px;cursor:pointer}
+.ck input{appearance:none;flex:none;width:36px;height:21px;border-radius:11px;background:#c6cbcf;margin:0;position:relative;cursor:pointer;transition:background-color .15s}.ck input::after{content:"";position:absolute;left:2px;top:2px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .16s var(--ease)}.ck input:checked{background:var(--ink)}.ck input:checked::after{transform:translateX(15px)}
+.rg{display:block;padding:6px 0 8px}.rg span{display:flex;justify-content:space-between}.rg input{width:100%;height:26px;margin:0;accent-color:var(--ink)}.rg select{width:100%;margin-top:6px}
+#lp hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+#leg,#pos{position:absolute;bottom:16px;background:#fff;border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.4;pointer-events:none;box-shadow:0 1px 4px #16191c33;font-variant-numeric:tabular-nums}
+#leg{left:16px;width:236px}#leg i{display:block;height:8px;border-radius:2px;margin:6px 0 3px}#leg div{display:flex;justify-content:space-between;color:var(--dim)}#pos{right:16px;text-align:right}
+#sw{position:absolute;top:0;bottom:0;width:40px;margin-left:-20px;cursor:ew-resize;touch-action:none;background:linear-gradient(#fff,#fff) center/2px 100% no-repeat}
+#sw svg{position:absolute;top:50%;left:0;width:40px;height:40px;margin-top:-20px;padding:10px;border-radius:50%;background:#fff;box-shadow:0 1px 6px #16191c55;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#load{position:absolute;inset:0;display:grid;place-items:center;background:#f4f5f6;color:var(--dim)}
+#ins{border-left:1px solid var(--line);overflow-y:auto;padding:0 24px 28px}
+.tabs{display:flex;gap:22px;position:sticky;top:0;background:#fff;z-index:1;border-bottom:1px solid var(--line);margin:0 -24px 22px;padding:0 24px}
+.tabs button{border:0;border-radius:0;background:none;padding:0;min-height:60px;color:var(--dim);box-shadow:inset 0 -2px transparent}.tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
+#info h2{font-size:24px}.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px}.hd button{flex:none}
+.big{font-weight:650;font-size:54px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.big+span{color:var(--dim);margin-left:6px}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;height:132px;margin:22px 0 6px;align-items:end}
+.cols div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-variant-numeric:tabular-nums}.cols i{display:block;border-radius:3px 3px 0 0;margin:3px 0 5px;background:#cdd2d6;min-height:2px}.cols .on i{background:var(--red)}.cols .on{font-weight:650}.cols span{color:var(--dim);font-size:14px;font-weight:450}
+#area{max-width:none;padding:14px 0;border-block:1px solid var(--line);margin:16px 0 26px}
+#rank{margin:8px -10px 0}#rank button{display:grid;grid-template-columns:minmax(0,1fr) 84px 34px;gap:10px;align-items:center;width:100%;border:0;padding:0 10px;min-height:38px;text-align:left;font-weight:450}#rank button[aria-pressed=true]{background:var(--soft);font-weight:650}
+#rank i{height:6px;border-radius:0 2px 2px 0;background:linear-gradient(var(--ink),var(--ink)) 0/var(--w) 100% no-repeat #edeff0}#rank b{text-align:right;font-weight:inherit;font-variant-numeric:tabular-nums}
+.muted{color:var(--dim)}
+svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:450 14px Hanken,system-ui,sans-serif;fill:var(--dim);font-variant-numeric:tabular-nums}svg.ch text.k{fill:var(--ink);font-weight:600}
+@media(max-width:1000px){#app{grid-template-columns:minmax(0,1fr);height:auto}#map{flex:none;height:64vh;min-height:420px}#ins{border:0;border-top:1px solid var(--line);overflow:visible}.tabs{position:static}#rank{columns:2;column-gap:20px}#rank button{break-inside:avoid}}
+@media(max-width:600px){header{padding:8px 16px 0}#bar{padding:10px 16px}#ins{padding:0 16px 24px}.tabs{margin:0 -16px 20px;padding:0 16px}#rank{columns:1}#leg{left:10px;bottom:10px;width:196px}#pos{right:10px;bottom:10px;max-width:150px}#ly{left:10px;top:10px}.zm{right:10px;top:10px}#modes button{padding:0 10px}#map{height:60vh}}
 </style>
-<header><h1>Jejak NO₂ di Jabodetabek</h1><nav><a href="#app">Peta</a><a href="#analisis">Analisis</a><a href="#tentang">Tentang data</a></nav></header>
+<header><h1>Jejak NO₂ di Jabodetabek</h1><nav><a href="#app">Peta</a><a href="#analisis">Analisis</a><a href="#catatan">Catatan</a></nav></header>
 <main>
 <div id="app">
-<aside class="side" id="lay" aria-label="Layer peta">
-<div class="grp"><h2>Layer</h2>
-<label class="ck"><input type="checkbox" id="l-no2" checked><span>NO₂ troposfer<small>Rata-rata Juli–September</small></span></label>
-<label class="rg"><span>Opasitas <output id="o-op">85%</output></span><input type="range" id="op" min="20" max="100" value="85"></label>
-<label class="ck"><input type="checkbox" id="l-dot"><span>Kepadatan penduduk<small>1 titik = 20.000 orang, disebar acak di dalam tiap kota/kabupaten</small></span></label>
-<label class="ck"><input type="checkbox" id="l-adm" checked><span>Batas kota dan kabupaten</span></label>
-<label class="ck"><input type="checkbox" id="l-lab" checked><span>Nama wilayah</span></label>
-<label class="ck"><input type="checkbox" id="l-poi"><span>Lokasi penting<small>Bandara, pelabuhan, kawasan industri</small></span></label></div>
-<div class="grp"><h2>Sorot area padat NO₂</h2>
-<label class="ck"><input type="checkbox" id="l-thr"><span>Tampilkan hanya area di atas ambang</span></label>
-<label class="rg"><span>Ambang <output id="o-thr">100 µmol/m²</output></span><input type="range" id="thr" min="20" max="180" step="10" value="100"></label></div>
-<div class="grp"><h2>Tampilan</h2>
-<label class="rg">Skala warna<select id="pal" style="width:100%;margin-top:4px"><option value="0">Biru–merah (penelitian)</option><option value="1">Ramah buta warna</option></select></label>
-<label class="ck"><input type="checkbox" id="l-smo" checked><span>Haluskan sel<small>Matikan untuk melihat sel asli ±1,1 km</small></span></label></div>
-</aside>
-
 <div id="mid">
-<div class="bar" role="group" aria-label="Mode peta" id="modes"></div>
-<div id="map"><canvas id="cv" tabindex="0" role="img" aria-label="Peta NO₂ Jabodetabek. Panah untuk menggeser, plus dan minus untuk memperbesar."></canvas>
-<div id="sw" role="slider" tabindex="0" aria-label="Pembatas tahun" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden></div>
-<div class="zm"><button id="zi" aria-label="Perbesar">+</button><button id="zo" aria-label="Perkecil">−</button><button id="zh" aria-label="Kembali ke Jabodetabek" title="Kembali ke Jabodetabek">⌂</button></div>
-<div id="leg"></div><div id="pos"></div><div id="load">Memuat data peta…</div></div>
-<div class="bar" id="time"></div>
+<div id="bar"><div id="modes" role="group" aria-label="Tampilan peta"></div><div id="time"></div></div>
+<div id="map"><canvas id="cv" tabindex="0" role="img" aria-label="Peta NO₂ Jabodetabek. Tombol panah untuk menggeser, plus dan minus untuk memperbesar."></canvas>
+<div id="sw" role="slider" tabindex="0" aria-label="Garis pembatas tahun" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden><svg viewBox="0 0 20 20"><path d="M7 5l-5 5 5 5M13 5l5 5-5 5"/></svg></div>
+<div class="zm"><button id="zi" aria-label="Perbesar"><svg viewBox="0 0 18 18"><path d="M9 3v12M3 9h12"/></svg></button><button id="zo" aria-label="Perkecil"><svg viewBox="0 0 18 18"><path d="M3 9h12"/></svg></button><button id="zh" aria-label="Tampilkan seluruh Jabodetabek" title="Tampilkan seluruh Jabodetabek"><svg viewBox="0 0 18 18"><path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4"/></svg></button></div>
+<details id="ly"><summary><svg viewBox="0 0 18 18"><path d="M9 2l7 4-7 4-7-4zM2 10l7 4 7-4"/></svg>Atur layer</summary><div id="lp">
+<label class="ck">NO₂ troposfer<input type="checkbox" id="l-no2" checked></label>
+<label class="ck">Batas wilayah<input type="checkbox" id="l-adm" checked></label>
+<label class="ck">Nama wilayah<input type="checkbox" id="l-lab" checked></label>
+<label class="ck">Bandara, pelabuhan, industri<input type="checkbox" id="l-poi"></label><hr>
+<label class="ck">Hanya NO₂ tinggi<input type="checkbox" id="l-thr"></label>
+<label class="rg"><span>Batas nilai <output id="o-thr">100 µmol/m²</output></span><input type="range" id="thr" min="20" max="180" step="10" value="100"></label><hr>
+<label class="rg"><span>Ketebalan warna <output id="o-op">85%</output></span><input type="range" id="op" min="20" max="100" value="85"></label>
+<label class="rg">Skala warna<select id="pal"><option value="0">Biru ke merah</option><option value="1">Ramah buta warna</option></select></label></div></details>
+<div id="leg"></div><div id="pos" hidden></div><div id="load">Memuat peta…</div></div>
 </div>
-
-<aside class="side" id="ins" aria-label="Informasi wilayah">
-<div class="tabs" role="tablist"><button role="tab" id="t-w" aria-selected="true">Wilayah</button><button role="tab" id="t-p" aria-selected="false">Profil garis</button></div>
-<div id="p-w"><div id="info" aria-live="polite"></div><div class="grp" style="margin-top:20px;padding-top:18px;border-top:1px solid var(--line)"><h2 id="rk"></h2><div id="rank"></div></div></div>
-<div id="p-p" hidden><h2>NO₂ sepanjang garis A–B</h2><p>Geser titik A dan B di peta untuk memotong wilayah lain.</p><svg id="prof" height="260" style="margin-top:18px" role="img" aria-label="Grafik profil NO₂ empat tahun"></svg><div id="pread" style="margin-top:10px"></div></div>
+<aside id="ins" aria-label="Nilai NO₂">
+<div class="tabs" role="tablist"><button role="tab" id="t-w" aria-selected="true">Per wilayah</button><button role="tab" id="t-p" aria-selected="false">Sepanjang garis</button></div>
+<div id="p-w"><div id="info" aria-live="polite"></div><h3 id="rk"></h3><div id="rank"></div></div>
+<div id="p-p" hidden><h3>Dari titik A ke titik B</h3><p class="muted" style="margin-top:6px">Pindahkan A atau B di peta untuk melihat jalur lain.</p><svg class="ch" id="prof" height="290" style="margin-top:22px" role="img" aria-label="Grafik NO₂ sepanjang garis A ke B, empat tahun"></svg><div id="pread" style="margin-top:14px"></div></div>
 </aside>
 </div>
 
 <style>
-.sec{padding:clamp(40px,6vw,76px) max(4vw,16px)}.in{max-width:1200px;margin:auto}.sec p.l{font-size:17px;margin:12px 0 0}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);margin-top:36px}
-.cls{margin-top:16px}.cls>span{display:flex;justify-content:space-between;margin-bottom:4px}.cls>div{display:flex;gap:2px;height:34px}.cls i{display:block}.cls i:first-child{border-radius:4px 0 0 4px}.cls i:last-child{border-radius:0 4px 4px 0}
-.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:16px;font-size:14px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.tw{overflow-x:auto;margin-top:44px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}th button{border:0;padding:4px 6px;font-weight:700;min-height:36px}
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end}
-@media(max-width:820px){th,td{padding:9px 5px}.two{grid-template-columns:minmax(0,1fr)}}
+section{padding:clamp(52px,7vw,96px) 24px}.in{max-width:1160px;margin:auto}
+.lead{font-size:19px;margin-top:16px;color:var(--dim)}
+.gr{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(44px,7vw,104px);margin-top:clamp(36px,5vw,60px)}
+.gr figure>p{color:var(--dim);margin-top:4px}.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:14px 0 18px;font-size:14px;color:var(--dim)}.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}.key i.o{border-radius:50%}
+#db g[data-i]{cursor:pointer}#db g[data-i]:hover rect,#db g.on rect{fill:var(--soft)}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:#fff;border-radius:8px;padding:9px 13px;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
+#catatan{border-top:1px solid var(--line)}.nt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,56px);margin-top:36px}.nt p{margin-top:8px}
+.so{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--dim);max-width:none}
+footer{padding:0 24px 44px;font-size:14px;color:var(--dim)}
+@media(max-width:860px){.gr,.nt{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){section{padding-inline:16px}footer{padding-inline:16px}}
 </style>
-<section class="sec" id="analisis"><div class="in">
-<h2>Area NO₂ tinggi menyusut saat pandemi, lalu meluas pada 2026</h2><p class="l" id="sum"></p>
-<div class="two"><div><h3>Luas Jabodetabek menurut tingkat NO₂</h3><div id="cls"></div><div class="key" id="ckey"></div></div>
-<div><div class="top"><h3>Wilayah padat penduduk punya NO₂ lebih tinggi</h3><select id="sy" aria-label="Tahun NO₂"></select></div><svg id="sca" height="330" style="margin-top:14px" role="img" aria-label="Diagram sebar kepadatan penduduk dan NO₂"></svg><p id="scn" style="margin-top:8px"></p></div></div>
-<div class="tw"><div class="top" style="margin-bottom:10px"><h3>Semua wilayah (µmol/m²)</h3><button id="csv">Salin CSV</button></div><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+<section id="analisis"><div class="in">
+<h2>Turun saat pandemi, tertinggi pada 2026</h2><p class="lead" id="sum"></p>
+<div class="gr"><figure><h3>Luas area dengan NO₂ di atas 100 µmol/m²</h3><p>Jabodetabek, dalam km²</p><div class="key"><span><i style="background:var(--rose)"></i>100–150</span><span><i style="background:var(--red)"></i>Di atas 150</span></div><svg class="ch" id="ar" height="430" role="img" aria-label="Diagram batang luas area NO₂ tinggi per tahun"></svg></figure>
+<figure><h3>Semua wilayah naik dari 2020 ke 2026</h3><p>Rata-rata NO₂, dalam µmol/m²</p><div class="key"><span><i class="o" style="background:var(--blue)"></i>2020</span><span><i class="o" style="background:var(--red)"></i>2026</span></div><svg class="ch" id="db" height="430" role="img" aria-label="Perbandingan NO₂ 2020 dan 2026 di 13 wilayah"></svg></figure></div>
 </div></section>
-
-<style>
-.ab{background:var(--soft)}.ab h3{margin-bottom:8px}.ab .two>div{display:grid;gap:26px;align-content:start}.ab ul{margin:0;padding-left:20px}.ab li+li{margin-top:8px}.ab li{overflow-wrap:anywhere}
-footer{padding:26px max(4vw,16px);border-top:1px solid var(--line)}
-</style>
-<section class="sec ab" id="tentang"><div class="in"><h2>Tentang data dan cara membacanya</h2>
-<div class="two"><div>
-<div><h3>Dari mana angka di peta ini</h3><p>Peta asli dibuat kelompok kami di Google Earth Engine dari Sentinel-5P (COPERNICUS/S5P/OFFL/L3_NO2), rata-rata 1 Juli–30 September. Angka di aplikasi ini <b>dibaca balik dari warna peta tersebut</b> ke sel ±1,1 km. Jadi, angkanya perkiraan, bukan nilai asli Earth Engine. Warna merah penuh berarti 200 atau lebih, sehingga nilai puncak 2026 bisa lebih tinggi dari yang tertulis.</p></div>
-<div><h3>Kenapa NO₂ penting bagi atmosfer</h3><p>NO₂ berasal dari pembakaran bersuhu tinggi. Di udara, gas ini memicu ozon permukaan, hujan asam, dan partikel nitrat yang membuat langit berkabut. Di Jakarta, 72,4% emisi NOx berasal dari transportasi.</p></div>
-<div><h3>Yang ditemukan penelitian lain</h3><p>NO₂ di DKI Jakarta tercatat 214 µmol/m² sebelum PSBB, 155 saat PSBB, dan 176 sesudahnya (Prasetyo dkk., 2023). Polanya searah: turun saat dibatasi, naik saat dilonggarkan.</p></div>
-</div><div>
-<div><h3>Batasan yang perlu diingat</h3><ul><li>Versi pengolahan data satelit berubah. Versi 2.2 rata-rata menghasilkan NO₂ 10–40% lebih tinggi daripada versi 1.x, jadi sebagian kenaikan dari 2019–2020 ke 2025–2026 bisa berasal dari sini.</li><li>Cuaca dan angin belum diperhitungkan.</li><li>Hubungan kepadatan penduduk dan NO₂ tidak membuktikan sebab-akibat.</li><li>Satelit mengukur kolom udara, jadi angkanya tidak bisa dibandingkan langsung dengan batas WHO 10 µg/m³ di permukaan.</li></ul></div>
-<div><h3>Sumber</h3><ul><li>Penduduk kota di Jakarta: BPS, Long Form SP2020 (2022), <a href="https://sensus.bps.go.id/topik/tabular/sp2022/189/12/2">sensus.bps.go.id</a></li><li>Penduduk wilayah lain, pertengahan 2024: <a href="https://en.wikipedia.org/wiki/Jakarta_metropolitan_area">Wikipedia, Jakarta metropolitan area</a></li><li>Batas wilayah: geoBoundaries. Luas dihitung dari batas ini.</li><li>Emisi: BPK Perwakilan DKI Jakarta (2021), data 2018</li><li>Atmosfer: <a href="https://epa.gov/no2-pollution/basic-information-about-no2">US EPA</a>; WHO (2021)</li><li>Versi data: <a href="https://doi.org/10.5194/amt-15-2037-2022">van Geffen dkk. (2022)</a></li><li>PSBB: <a href="https://jurnal.polibatam.ac.id/index.php/JAGI/article/view/5224">Prasetyo dkk. (2023)</a></li></ul></div>
-</div></div></div></section>
+<section id="catatan"><div class="in"><h2>Catatan</h2><div class="nt">
+<div><h3>Mengapa NO₂</h3><p>NO₂ keluar dari pembakaran bahan bakar. Di Jakarta, 72,4% emisi NOx berasal dari transportasi. Gas ini ikut membentuk ozon permukaan dan hujan asam.</p></div>
+<div><h3>Hasil penelitian lain</h3><p>Prasetyo dkk. mencatat NO₂ Jakarta 214 µmol/m² sebelum PSBB, 155 saat PSBB, dan 176 sesudahnya. Arahnya sama dengan peta ini.</p></div>
+<div><h3>Batas pembacaan</h3><p>Nilai di sini perkiraan dari warna peta. Versi data satelit berubah setelah 2020, sehingga sebagian kenaikan bisa berasal dari sana. Pengaruh cuaca belum dihitung.</p></div></div>
+<p class="so">Data: Sentinel-5P lewat Google Earth Engine, 1 Juli–30 September tiap tahun. Batas wilayah: geoBoundaries. Rujukan: BPK Perwakilan DKI Jakarta (2021), <a href="https://jurnal.polibatam.ac.id/index.php/JAGI/article/view/5224">Prasetyo dkk. (2023)</a>, <a href="https://epa.gov/no2-pollution/basic-information-about-no2">US EPA</a>, <a href="https://doi.org/10.5194/amt-15-2037-2022">van Geffen dkk. (2022)</a>.</p></div></section>
 </main>
-<footer><p>Kelompok 1: Nickholas Steven Sukmadjaja, Joshua Ferdinand, Julius Gilang Nugroho, Brandon Maximillian Avalokita, Joshua Emmanuel Jonathan.</p></footer>
-<script src="app.js"></script>
+<footer><div class="in">Kelompok 1: Nickholas Steven Sukmadjaja, Joshua Ferdinand, Julius Gilang Nugroho, Brandon Maximillian Avalokita, Joshua Emmanuel Jonathan</div></footer>
+<div id="tip" hidden></div>
+<script src="peta.js"></script>
 </body></html>
