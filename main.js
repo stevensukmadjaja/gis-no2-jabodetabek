@@ -8,14 +8,15 @@ let D,mask,W,H,view,paths,oth,raf=0,timer=0,base=1;
 const cv=$('cv'),cx=cv.getContext('2d');
 const on=i=>$(i).checked;
 const lerp=(P,t)=>{t=Math.max(0,Math.min(1,t))*4;const k=Math.min(3,t|0),u=t-k;return P[k].map((c,i)=>c+(P[k+1][i]-c)*u)};
-const colour=v=>lerp(PAL[$('pal').value],v/200);
+let pal=0;
+const colour=v=>lerp(PAL[pal],v/200);
 const cols={sea:'#e6edf0',land:'#fbf9f4'},YC=['#a3abb2','#2f6fb5','#5c646b','#d6322a'];
 // statistik zona
 const zone=(y,r)=>{let s=0,n=0,h=0;const T=+$('thr').value;mask.forEach((m,i)=>{if(r<0?m>=0:m===r){const v=D.no2[y][i];s+=v;n++;if(v>=T)h++}});return{m:s/n,n,h:h*CELL,p:h/n*100}};
 const at=(y,lo,la)=>{const i=Math.floor((lo-LO)*100),j=Math.floor((LA-la)*100);return i<0||j<0||i>=NX||j>=NY?null:D.no2[y][j*NX+i]};
 // raster
 const cache={};
-const raster=key=>{const id=[key,$('pal').value,on('l-thr'),$('thr').value].join();if(cache[id])return cache[id];
+const raster=key=>{const id=[key,pal,on('l-thr'),$('thr').value].join();if(cache[id])return cache[id];
  if(Object.keys(cache).length>40)for(const k in cache)delete cache[k];
  const c=document.createElement('canvas');c.width=NX;c.height=NY;const g=c.getContext('2d'),im=g.createImageData(NX,NY),A=D.no2[key],T=+$('thr').value;
  for(let i=0;i<NX*NY;i++){im.data.set([...colour(A[i]),on('l-thr')&&A[i]<T?0:255],i*4)}
@@ -70,7 +71,7 @@ const home=()=>{base=Math.min(W/1.26,H/1.16);view={x:.6*KX,y:.55,k:base}};
 const zoom=(f,x=W/2,y=H/2)=>{const v=vpAt(x,y),g=toG(x,y,v),k=Math.max(base*.7,Math.min(base*9,view.k*f));view.k=k;const n=toG(x,y,v);view.x+=X(g[0])-X(n[0]);view.y+=Yy(g[1])-Yy(n[1]);lim();paint()};
 const lim=()=>{view.x=Math.max(0,Math.min(1.2,view.x));view.y=Math.max(0,Math.min(1.1,view.y))};
 // panel
-const legend=()=>{const t=S.mode==='three';$('leg').innerHTML=`${t?'Kadar NO₂':'NO₂'}, µmol/m²<i style="background:linear-gradient(90deg,${PAL[$('pal').value].map(c=>`rgb(${c})`)})"></i><div>${[0,50,100,150,'200+'].map(t=>`<span>${t}</span>`).join('')}</div>`;$('not').hidden=!t};
+const legend=()=>{const t=S.mode==='three';$('leg').innerHTML=`${t?'Kadar NO₂':'NO₂'}, µmol/m²<i style="background:linear-gradient(90deg,${PAL[pal].map(c=>`rgb(${c})`)})"></i><div>${[0,50,100,150,'200+'].map(t=>`<span>${t}</span>`).join('')}</div>`;$('not').hidden=!t};
 const read=()=>{const p=S.hover,o=$('pos');o.hidden=!p||S.mode==='three';if(o.hidden)return;
  const[lo,la]=p,ys=S.mode==='four'?Y:S.mode==='one'?[S.y]:[S.a,S.b],i=Math.floor((lo-LO)*100),j=Math.floor((LA-la)*100),r=at(2019,lo,la)==null?-1:mask[j*NX+i],vs=ys.map(y=>[y,at(y,lo,la)]);
  o.innerHTML=`${r>=0?`<b>${D.regions[r].n}</b><br>`:''}${vs[0][1]==null?'Di luar cakupan data':vs.map(([y,v])=>`${y}: <b>${v>=200?'200+':v}</b>`).join(', ')}<br><span class="muted">${f3(la)} LS, ${f3(lo)} BT</span>`};
@@ -123,10 +124,13 @@ $('zi').onclick=()=>zoom(1.4);$('zo').onclick=()=>zoom(1/1.4);$('zh').onclick=()
 const sw=$('sw'),setSw=v=>{S.sw=Math.max(.02,Math.min(.98,v));sw.style.left=S.sw*100+'%';sw.setAttribute('aria-valuenow',Math.round(S.sw*100));paint()};
 sw.onpointerdown=e=>sw.setPointerCapture(e.pointerId);sw.onpointermove=e=>{if(sw.hasPointerCapture(e.pointerId))setSw(loc(e)[0]/W)};
 sw.onkeydown=e=>{const d={ArrowLeft:-.03,ArrowRight:.03}[e.key];if(d){e.preventDefault();setSw(S.sw+d)}};
-for(const i of['l-no2','l-adm','l-lab','l-thr'])$(i).onchange=paint;
+for(const i of['l-no2','l-adm','l-lab'])$(i).onchange=paint;
 $('op').oninput=e=>{$('o-op').textContent=e.target.value+'%';paint()};
-$('thr').oninput=e=>{$('o-thr').textContent=e.target.value+' µmol/m²';$('l-thr').checked=true;info();paint()};
-$('pal').onchange=()=>{legend();paint()};
+$('thr').oninput=e=>{$('o-thr').textContent=e.target.value+' µmol/m²';info();paint()};
+document.querySelectorAll('[name=pl]').forEach(e=>{if(e.checked)pal=+e.value;e.onchange=()=>{pal=+e.value;legend();paint()}});
+const fill=e=>e.style.setProperty('--p',(e.value-e.min)/(e.max-e.min)*100+'%');
+['op','thr'].forEach(i=>{fill($(i));$(i).addEventListener('input',()=>fill($(i)))});
+$('l-thr').onchange=e=>{$('thr-w').hidden=!e.target.checked;paint()};$('thr-w').hidden=!on('l-thr');
 document.addEventListener('pointerdown',e=>{if(!$('ly').contains(e.target))$('ly').open=false});$('ly').onkeydown=e=>{if(e.key==='Escape'){$('ly').open=false;$('ly').firstElementChild.focus()}};
 // analisis
 const tip=(e,h)=>{const t=$('tip');t.hidden=!h;if(!h)return;t.innerHTML=h;const w=t.offsetWidth,q=t.offsetHeight;t.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX+14))+'px';t.style.top=(e.clientY+q+22>innerHeight?e.clientY-q-12:e.clientY+16)+'px'};
@@ -149,14 +153,12 @@ const motion=()=>{const calm=matchMedia('(prefers-reduced-motion:reduce)').match
 const IC={bus:'M5 4h14v12H5zM5 10h14M8 16v3M16 16v3M8.5 13h.01M15.5 13h.01',walk:'M13 4.5a1 1 0 1 0 .01 0M10 21l2-6-2-3 1-4 3 2 2 1M12 15l3 6M9 9l-2 3',ev:'M4 15v-3l2-5h9l3 5v3zM7 18a1.5 1.5 0 1 0 .01 0M15 18a1.5 1.5 0 1 0 .01 0M11 8l-1.5 3h3L11 14',zone:'M12 21s6-5.5 6-10a6 6 0 1 0-12 0c0 4.500 6 10 6 10zM12 9a2 2 0 1 0 .01 0',truck:'M3 6h11v10H3zM14 10h4l3 3v3h-7zM7 19a1.5 1.5 0 1 0 .01 0M17 19a1.5 1.500 0 1 0 .01 0',fab:'M4 20V10l5 3v-3l5 3V5h4v15zM8 17h.01M12 17h.01M16 17h.01',bolt:'M13 3L6 13h5l-1 8 7-10h-5z',clock:'M12 4a8 8 0 1 0 .01 0M12 8v4l3 2',eye:'M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6zM12 10a2 2 0 1 0 .01 0',sat:'M4 6h16v12H4zM4 14l4-4 4 4 3-3 5 5',wind:'M3 9h11a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7',car:'M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2M17 16v2'};
 const ST=[['Masyarakat',[['bus','Menggunakan angkutan umum','KRL, MRT, LRT, atau Transjakarta untuk perjalanan rutin.'],['walk','Mengurangi kendaraan pribadi','Berjalan kaki, bersepeda, atau berbagi kendaraan.'],['ev','Beralih ke kendaraan listrik','Dilakukan bertahap saat mengganti kendaraan.','kom','Alexander, 2023']]],
 ['Pemerintah',[['zone','Memperluas kawasan rendah emisi','Diutamakan di wilayah dengan kadar NO₂ tertinggi.','itdp','ITDP Indonesia, 2024'],['bus','Menambah bus listrik','Layanan menjangkau hingga kota penyangga.','kom','Alexander, 2023'],['truck','Mengendalikan emisi truk','Kendaraan berat menghasilkan nitrogen oksida terbesar di sektor transportasi.','kom2','Kompas.com, 2024']]],
-['Industri',[['fab','Mengendalikan emisi pabrik','Emisi cerobong dipantau secara berkala.'],['truck','Menguji emisi armada','Armada lama diganti bertahap dengan yang lebih bersih.'],['bolt','Memilih listrik rendah emisi','PLTU batu bara turut menghasilkan NO₂.','gre','Greenpeace Indonesia, 2021']]],
-['Kampus',[['bus','Menyediakan bus kampus','Kebutuhan akan kendaraan pribadi berkurang.'],['clock','Menyesuaikan jam kuliah','Perjalanan terhindar dari puncak kemacetan.'],['eye','Memantau kualitas udara','Peta dibandingkan dengan data stasiun terdekat.']]],
-['Peneliti',[['sat','Menyeragamkan versi data','Versi baru menghasilkan nilai NO₂ yang lebih tinggi.','gef','van Geffen dkk., 2022'],['wind','Menambahkan data cuaca','Angin dan hujan memengaruhi kadar NO₂.'],['car','Menambahkan data mobilitas','Kaitan NO₂ dengan lalu lintas dapat diuji.']]]];
+['Industri',[['fab','Mengendalikan emisi pabrik','Emisi cerobong dipantau secara berkala.'],['truck','Menguji emisi armada','Armada lama diganti bertahap dengan yang lebih bersih.'],['bolt','Memilih listrik rendah emisi','PLTU batu bara turut menghasilkan NO₂.','gre','Greenpeace Indonesia, 2021']]]];
 $('lt').innerHTML=ST.map(([n],i)=>`<button role="tab" id="lt${i}" aria-controls="lb">${n}</button>`).join('');
 const step=(k,f)=>{[...$('lt').children].forEach((b,i)=>{b.setAttribute('aria-selected',i===k);b.tabIndex=i===k?0:-1;if(f&&i===k)b.focus()});$('lb').setAttribute('aria-labelledby','lt'+k);
  $('lb').innerHTML=ST[k][1].map(([ic,t,d,id,c])=>`<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[ic]}"/></svg><h3>${t}</h3><p>${d}${id?` <a class="ct" href="#d-${id}">(${c})</a>`:''}</p></div>`).join('')};
 $('lt').onclick=e=>{const b=e.target.closest('button');if(b)step([...$('lt').children].indexOf(b))};
-$('lt').onkeydown=e=>{const d={ArrowLeft:4,ArrowRight:1}[e.key];if(d){e.preventDefault();step(([...$('lt').children].indexOf(document.activeElement)+d)%5,1)}};
+$('lt').onkeydown=e=>{const d={ArrowLeft:ST.length-1,ArrowRight:1}[e.key];if(d){e.preventDefault();step(([...$('lt').children].indexOf(document.activeElement)+d)%ST.length,1)}};
 step(0);
 motion();
 const size=()=>{const r=$('map').getBoundingClientRect(),d=devicePixelRatio||1;if(r.width===W&&r.height===H)return;const was=view&&view.k/base;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;if(!view||Math.abs(was-1)<.01)home();else base=Math.min(W/1.26,H/1.16);paint()};
