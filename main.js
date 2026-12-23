@@ -160,6 +160,7 @@ const step=(k,f)=>{[...$('lt').children].forEach((b,i)=>{b.setAttribute('aria-se
 $('lt').onclick=e=>{const b=e.target.closest('button');if(b)step([...$('lt').children].indexOf(b))};
 $('lt').onkeydown=e=>{const d={ArrowLeft:ST.length-1,ArrowRight:1}[e.key];if(d){e.preventDefault();step(([...$('lt').children].indexOf(document.activeElement)+d)%ST.length,1)}};
 step(0);
+document.querySelectorAll('.up').forEach(a=>a.onclick=e=>{e.preventDefault();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 motion();
 const size=()=>{const r=$('map').getBoundingClientRect(),d=devicePixelRatio||1;if(r.width===W&&r.height===H)return;const was=view&&view.k/base;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;if(!view||Math.abs(was-1)<.01)home();else base=Math.min(W/1.26,H/1.16);paint()};
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;for(const y of Y)D.no2[y]=D.no2[y].flat();mask=D.mask.flat();
