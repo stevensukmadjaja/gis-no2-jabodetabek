@@ -9,7 +9,7 @@ const cv=$('cv'),cx=cv.getContext('2d');
 const on=i=>$(i).checked;
 const lerp=(P,t)=>{t=Math.max(0,Math.min(1,t))*4;const k=Math.min(3,t|0),u=t-k;return P[k].map((c,i)=>c+(P[k+1][i]-c)*u)};
 const colour=v=>lerp(PAL[$('pal').value],v/200);
-const cols={sea:'#e6edf0',land:'#faf5e9'},YC=['#a3abb2','#2f6fb5','#5c646b','#d6322a'];
+const cols={sea:'#e6edf0',land:'#fbf9f4'},YC=['#a3abb2','#2f6fb5','#5c646b','#d6322a'];
 // statistik zona
 const zone=(y,r)=>{let s=0,n=0,h=0;const T=+$('thr').value;mask.forEach((m,i)=>{if(r<0?m>=0:m===r){const v=D.no2[y][i];s+=v;n++;if(v>=T)h++}});return{m:s/n,n,h:h*CELL,p:h/n*100}};
 const at=(y,lo,la)=>{const i=Math.floor((lo-LO)*100),j=Math.floor((LA-la)*100);return i<0||j<0||i>=NX||j>=NY?null:D.no2[y][j*NX+i]};
@@ -132,15 +132,15 @@ document.addEventListener('pointerdown',e=>{if(!$('ly').contains(e.target))$('ly
 const tip=(e,h)=>{const t=$('tip');t.hidden=!h;if(!h)return;t.innerHTML=h;const w=t.offsetWidth,q=t.offsetHeight;t.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX+14))+'px';t.style.top=(e.clientY+q+22>innerHeight?e.clientY-q-12:e.clientY+16)+'px'};
 const hov=(el,f)=>{el.onpointermove=e=>{const g=e.target.closest('[data-i]');tip(e,g&&f(+g.dataset.i))};el.onpointerleave=()=>tip()};
 const area=y=>{let a=0,b=0;D.no2[y].forEach((v,k)=>{if(mask[k]>=0)v>=150?b++:v>=100&&a++});return[a*CELL,b*CELL]};
-const bars=()=>{const s=$('ar'),w=s.clientWidth;if(!w)return;const A=Y.map(area),B=392,T=30,mx=2300,h=v=>(B-T)*v/mx,st=w/4,bw=Math.min(76,st*.66);
+const bars=()=>{const s=$('ar'),w=s.clientWidth;if(!w)return;const A=Y.map(area),B=276,T=26,mx=2300,h=v=>(B-T)*v/mx,st=w/4,bw=Math.min(72,st*.6);
  s.innerHTML=`<path d="M0 ${B}H${w}" stroke="#a3abb2"/>`+Y.map((y,i)=>{const[a,b]=A[i],x=st*i+(st-bw)/2,hb=h(b),ha=h(a);return`<g data-i="${i}"><rect x="${st*i}" y="0" width="${st}" height="${B}" fill="transparent"/><g class="b" style="animation-delay:${i*60}ms">${b?`<rect x="${x}" y="${B-hb}" width="${bw}" height="${hb}" fill="var(--red)"/>`:''}<path d="M${x} ${B-hb-(b?2:0)}v${-ha+4}q0-4 4-4h${bw-8}q4 0 4 4v${ha-4}z" fill="var(--rose)"/></g><text class="k" x="${x+bw/2}" y="${B-hb-ha-11}" text-anchor="middle" style="font-size:17px">${f0(a+b)}</text><text x="${x+bw/2}" y="${B+24}" text-anchor="middle">${y}</text></g>`}).join('');
  hov(s,i=>`<b>${Y[i]}</b><br>100–150: ${f0(A[i][0])} km²<br>Di atas 150: ${f0(A[i][1])} km²`)};
-const dumb=()=>{const s=$('db'),w=s.clientWidth;if(!w)return;const L=w<460?122:140,R=w-34,T=4,rh=30,x=v=>L+(R-L)*v/200,P=D.regions.map((r,i)=>({i,n:r.n,v:Y.map(y=>zone(y,i).m)})).sort((a,b)=>b.v[3]-a.v[3]),B=T+rh*13;
- s.innerHTML=[0,50,100,150,200].map(v=>`<path d="M${x(v)} ${T}V${B}" stroke="#e3e6e8"/><text x="${x(v)}" y="${B+24}" text-anchor="middle">${v}</text>`).join('')+P.map((p,k)=>{const y=T+rh*k+rh/2,a=x(p.v[1]),b=x(p.v[3]);return`<g data-i="${p.i}"${p.i===S.sel?' class="on"':''}><rect x="0" y="${y-rh/2}" width="${w}" height="${rh}" rx="6" fill="transparent" style="mix-blend-mode:multiply"/><text x="8" y="${y+5}" style="fill:var(--ink)">${p.n}</text><g class="m" style="animation-delay:${k*25}ms"><path d="M${a} ${y}H${b}" stroke="#ddd3c0" stroke-width="3"/><circle cx="${a}" cy="${y}" r="5.5" fill="var(--blue)"/><circle cx="${b}" cy="${y}" r="5.5" fill="var(--red)"/><text x="${a-11}" y="${y+5}" text-anchor="end">${f0(p.v[1])}</text><text class="k" x="${b+11}" y="${y+5}">${f0(p.v[3])}</text></g></g>`}).join('');
+const dumb=()=>{const s=$('db'),w=s.clientWidth;if(!w)return;const L=w<460?122:140,R=w-34,T=2,rh=21,x=v=>L+(R-L)*v/200,P=D.regions.map((r,i)=>({i,n:r.n,v:Y.map(y=>zone(y,i).m)})).sort((a,b)=>b.v[3]-a.v[3]),B=T+rh*13;
+ s.innerHTML=[0,50,100,150,200].map(v=>`<path d="M${x(v)} ${T}V${B}" stroke="#e3e6e8"/><text x="${x(v)}" y="${B+22}" text-anchor="middle">${v}</text>`).join('')+P.map((p,k)=>{const y=T+rh*k+rh/2,a=x(p.v[1]),b=x(p.v[3]);return`<g data-i="${p.i}"${p.i===S.sel?' class="on"':''}><rect x="0" y="${y-rh/2}" width="${w}" height="${rh}" rx="6" fill="transparent" style="mix-blend-mode:multiply"/><text x="8" y="${y+5}" style="fill:var(--ink)">${p.n}</text><g class="m" style="animation-delay:${k*25}ms"><path d="M${a} ${y}H${b}" stroke="#ddd3c0" stroke-width="3"/><circle cx="${a}" cy="${y}" r="5" fill="var(--blue)"/><circle cx="${b}" cy="${y}" r="5" fill="var(--red)"/><text x="${a-11}" y="${y+5}" text-anchor="end">${f0(p.v[1])}</text><text class="k" x="${b+11}" y="${y+5}">${f0(p.v[3])}</text></g></g>`}).join('');
  hov(s,i=>{const p=P.find(p=>p.i===i);return`<b>${p.n}</b><br>${Y.map((y,k)=>`${y}: ${f0(p.v[k])}`).join('<br>')}`})};
 $('db').onclick=e=>{const g=e.target.closest('[data-i]');if(g){const i=+g.dataset.i,n=i!==S.sel;sel(n?i:-1);if(n){tab('w');$('app').scrollIntoView({block:'center'})}}};
 const story=()=>{const z=Y.map(y=>zone(y,-1).m),m=z.map(f0),[a,b]=area(2026),t=D.regions.map((r,i)=>[r.n,zone(2026,i).m]).sort((p,q)=>q[1]-p[1])[0];
- $('sum').textContent=`Rata-rata Jabodetabek turun dari ${m[0]} ke ${m[1]} µmol/m² pada 2020. Tahun 2025 nilainya ${m[2]}, hampir kembali ke tingkat sebelum pandemi. Pada 2026 angkanya mencapai ${m[3]}.`;
+ $('sum').textContent=`Rata-rata Jabodetabek turun dari ${m[0]} ke ${m[1]} µmol/m² saat pandemi, lalu mencapai ${m[3]} pada 2026.`;
  $('kpi').innerHTML=[['Rata-rata 2026',m[3],'µmol/m²'],['Kenaikan sejak 2020','+'+f0((z[3]/z[1]-1)*100)+'%',`dari ${m[1]}`],['Area di atas 100 µmol/m²',f0(a+b),'km² pada 2026'],['Wilayah tertinggi 2026',f0(t[1]),t[0]]].map(([l,v,u])=>`<div class="card"><dt>${l}</dt><dd>${v} <small>${u}</small></dd></div>`).join('')};
 // gerak saat digulir dan penanda menu
 const motion=()=>{const calm=matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver'in window),R=[...document.querySelectorAll('.rv')];
@@ -149,6 +149,19 @@ const motion=()=>{const calm=matchMedia('(prefers-reduced-motion:reduce)').match
  const L=[...document.querySelectorAll('nav a')],T=L.map(a=>document.querySelector(a.hash));
  const spy=()=>{let k=0;T.forEach((t,i)=>{if(t.getBoundingClientRect().top<innerHeight*.4)k=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=T.length-1;L.forEach((a,i)=>{if((i===k)===a.hasAttribute('aria-current'))return;if(i===k){a.setAttribute('aria-current','true');const n=a.parentNode;if(n.scrollWidth>n.clientWidth)n.scrollTo({left:a.offsetLeft-n.offsetLeft-40})}else a.removeAttribute('aria-current')})};
  addEventListener('scroll',spy,{passive:true});spy()};
+// langkah per pembaca
+const IC={bus:'M5 4h14v12H5zM5 10h14M8 16v3M16 16v3M8.5 13h.01M15.5 13h.01',walk:'M13 4.5a1 1 0 1 0 .01 0M10 21l2-6-2-3 1-4 3 2 2 1M12 15l3 6M9 9l-2 3',ev:'M4 15v-3l2-5h9l3 5v3zM7 18a1.5 1.5 0 1 0 .01 0M15 18a1.5 1.5 0 1 0 .01 0M11 8l-1.5 3h3L11 14',zone:'M12 21s6-5.5 6-10a6 6 0 1 0-12 0c0 4.500 6 10 6 10zM12 9a2 2 0 1 0 .01 0',truck:'M3 6h11v10H3zM14 10h4l3 3v3h-7zM7 19a1.5 1.5 0 1 0 .01 0M17 19a1.5 1.500 0 1 0 .01 0',fab:'M4 20V10l5 3v-3l5 3V5h4v15zM8 17h.01M12 17h.01M16 17h.01',bolt:'M13 3L6 13h5l-1 8 7-10h-5z',clock:'M12 4a8 8 0 1 0 .01 0M12 8v4l3 2',eye:'M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6zM12 10a2 2 0 1 0 .01 0',sat:'M4 6h16v12H4zM4 14l4-4 4 4 3-3 5 5',wind:'M3 9h11a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7',car:'M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2M17 16v2'};
+const ST=[['Warga',[['bus','Naik angkutan umum','KRL, MRT, LRT, atau Transjakarta.'],['walk','Kurangi kendaraan pribadi','Jalan kaki, bersepeda, atau berbagi tumpangan.'],['ev','Beralih ke listrik','Saat waktunya ganti kendaraan.','kom','Alexander, 2023']]],
+['Pemerintah',[['zone','Perluas zona rendah emisi','Mulai dari area paling merah.','itdp','ITDP Indonesia, 2024'],['bus','Tambah bus listrik','Jangkau sampai kota penyangga.','kom','Alexander, 2023'],['truck','Dahulukan truk','Penyumbang NOx terbesar di jalan.','kom2','Kompas.com, 2024']]],
+['Industri',[['fab','Kendalikan emisi pabrik','Pantau cerobong secara rutin.'],['truck','Uji emisi armada','Ganti bertahap ke yang lebih bersih.'],['bolt','Pilih listrik bersih','PLTU batu bara juga menghasilkan NO₂.','gre','Greenpeace Indonesia, 2021']]],
+['Kampus',[['bus','Sediakan antar-jemput','Satu bus menggantikan banyak motor.'],['clock','Geser jam masuk','Hindari puncak kemacetan.'],['eye','Pantau bersama','Bandingkan peta dengan stasiun terdekat.']]],
+['Peneliti',[['sat','Samakan versi data','Versi baru membaca NO₂ lebih tinggi.','gef','van Geffen dkk., 2022'],['wind','Tambahkan data cuaca','Angin dan hujan mengubah kadar NO₂.'],['car','Tambahkan data mobilitas','Uji kaitannya dengan lalu lintas.']]]];
+$('lt').innerHTML=ST.map(([n],i)=>`<button role="tab" id="lt${i}" aria-controls="lb">${n}</button>`).join('');
+const step=(k,f)=>{[...$('lt').children].forEach((b,i)=>{b.setAttribute('aria-selected',i===k);b.tabIndex=i===k?0:-1;if(f&&i===k)b.focus()});$('lb').setAttribute('aria-labelledby','lt'+k);
+ $('lb').innerHTML=ST[k][1].map(([ic,t,d,id,c])=>`<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[ic]}"/></svg><h3>${t}</h3><p>${d}${id?` <a class="ct" href="#d-${id}">(${c})</a>`:''}</p></div>`).join('')};
+$('lt').onclick=e=>{const b=e.target.closest('button');if(b)step([...$('lt').children].indexOf(b))};
+$('lt').onkeydown=e=>{const d={ArrowLeft:4,ArrowRight:1}[e.key];if(d){e.preventDefault();step(([...$('lt').children].indexOf(document.activeElement)+d)%5,1)}};
+step(0);
 motion();
 const size=()=>{const r=$('map').getBoundingClientRect(),d=devicePixelRatio||1;if(r.width===W&&r.height===H)return;const was=view&&view.k/base;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;if(!view||Math.abs(was-1)<.01)home();else base=Math.min(W/1.26,H/1.16);paint()};
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;for(const y of Y)D.no2[y]=D.no2[y].flat();mask=D.mask.flat();
